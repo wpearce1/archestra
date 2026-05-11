@@ -52,5 +52,6 @@ export const LOGS_LAYOUT_CONFIG = {
   tabs: [
     { label: "LLM Proxy", href: "/llm/logs" },
     { label: "MCP Gateway", href: "/mcp/logs" },
+    { label: "Audit", href: "/audit/logs" },
   ],
 };

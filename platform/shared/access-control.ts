@@ -52,6 +52,7 @@ export const allAvailableActions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: ["read"],
+  auditLog: ["read"],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -105,6 +106,7 @@ export const editorPermissions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: ["read"],
+  auditLog: [],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -158,6 +160,7 @@ export const memberPermissions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: [],
+  auditLog: [],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -221,6 +224,7 @@ export const permissionDescriptions: Record<string, string> = {
   "scheduledTask:delete": "Delete scheduled tasks",
   "scheduledTask:admin":
     "View and manage all scheduled tasks, not just your own",
+  "auditLog:read": "View organization audit logs",
 
   // MCP
   "mcpGateway:read": "View and list MCP gateways",
@@ -1095,6 +1099,7 @@ export const requiredPagePermissionsMap: Record<string, Permissions> = {
   // Logs
   "/llm/logs": { log: ["read"] },
   "/mcp/logs": { log: ["read"] },
+  "/audit/logs": { auditLog: ["read"] },
 
   // Knowledge
   "/knowledge/knowledge-bases": { knowledgeSource: ["read"] },

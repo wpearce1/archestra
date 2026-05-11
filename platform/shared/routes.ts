@@ -144,6 +144,7 @@ export const RouteId = {
   // MCP Tool Call Routes
   GetMcpToolCalls: "getMcpToolCalls",
   GetMcpToolCall: "getMcpToolCall",
+  GetAuditLogs: "getAuditLogs",
 
   // Autonomy Policy Routes
   GetOperators: "getOperators",
