@@ -33,6 +33,7 @@ import {
   ConversationContent,
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
+import { Loader } from "@/components/ai-elements/loader";
 import { Message, MessageContent } from "@/components/ai-elements/message";
 import {
   Reasoning,
@@ -144,6 +145,11 @@ interface ChatMessagesProps {
   agentName?: string;
   selectedModel?: string;
   modelSource?: ModelSource | null;
+  isContextCompacting?: boolean;
+  contextCompactionFeedback?: {
+    status: "pending" | "success" | "skipped" | "failed";
+    message: string;
+  } | null;
   unsafeContextBoundary?: archestraApiTypes.GetInteractionResponses["200"]["unsafeContextBoundary"];
 }
 
@@ -191,6 +197,8 @@ export function ChatMessages({
   agentName,
   selectedModel,
   modelSource,
+  isContextCompacting = false,
+  contextCompactionFeedback = null,
   unsafeContextBoundary,
 }: ChatMessagesProps) {
   const isStreamingStalled = useStreamingStallDetection(messages, status);
@@ -255,6 +263,7 @@ export function ChatMessages({
   const { getSession } = useGlobalChat();
   const session = conversationId ? getSession(conversationId) : null;
   const earlyToolUiStarts = session?.earlyToolUiStarts || {};
+  const contextCompaction = session?.contextCompaction;
 
   // Debounce resize mode change when exiting edit mode to let DOM settle
   const isEditing = editingPartKey !== null;
@@ -449,6 +458,12 @@ export function ChatMessages({
         <div className="max-w-4xl mx-auto relative pb-8">
           <SensitiveContextStickyIndicator
             visible={showStickyUnsafeIndicator}
+          />
+          <ContextCompactionStatus
+            isCompacting={
+              contextCompaction?.isCompacting || isContextCompacting
+            }
+            feedback={contextCompactionFeedback}
           />
           {unsafeContextBoundary?.kind === "preexisting_untrusted" && (
             <PreexistingUnsafeContextDivider dividerRef={unsafeBoundaryRef} />
@@ -2421,6 +2436,45 @@ function getInlineErrorMessage(error: Error): string {
   }
 
   return error.message;
+}
+
+function ContextCompactionStatus({
+  isCompacting,
+  feedback,
+}: {
+  isCompacting: boolean;
+  feedback: ChatMessagesProps["contextCompactionFeedback"];
+}) {
+  if (isCompacting || feedback?.status === "pending") {
+    return (
+      <div className="mb-4 flex justify-center">
+        <div className="inline-flex items-center gap-2 rounded-full border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
+          <Loader size={16} />
+          <span>Compacting conversation context...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!feedback) {
+    return null;
+  }
+
+  const icon =
+    feedback.status === "success" ? (
+      <CheckCircleIcon className="size-4 text-emerald-500" />
+    ) : (
+      <ClockIcon className="size-4 text-muted-foreground" />
+    );
+
+  return (
+    <div className="mb-4 flex justify-center">
+      <div className="inline-flex items-center gap-2 rounded-full border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
+        {icon}
+        <span>{feedback.message}</span>
+      </div>
+    </div>
+  );
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: Tool parts have dynamic structure
